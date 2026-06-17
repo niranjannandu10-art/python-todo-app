@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To‑Do App</title>
+  <style>
+    body { font-family: Arial; margin: 40px; }
+    input { padding: 8px; }
+    button { padding: 8px 12px; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <h1>My To‑Do List</h1>
+  <input id="taskInput" placeholder="Enter a task">
+  <button onclick="addTask()">Add</button>
+  <ul id="taskList"></ul>
+
+  <script>
+    async function loadTasks() {
+      const res = await fetch('http://localhost:5000/tasks');
+      const tasks = await res.json();
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+      tasks.forEach((t, i) => {
+        list.innerHTML += `<li>${t.task} - ${t.completed ? '✅' : '❌'}
+          <button onclick="completeTask(${i})">Complete</button>
+          <button onclick="deleteTask(${i})">Delete</button></li>`;
+      });
+    }
+
+    async function addTask() {
+      const task = document.getElementById('taskInput').value;
+      await fetch('http://localhost:5000/tasks', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({task})
+      });
+      loadTasks();
+    }
+
+    async function completeTask(i) {
+      await fetch(`http://localhost:5000/tasks/${i}/complete`, {method: 'PUT'});
+      loadTasks();
+    }
+
+    async function deleteTask(i) {
+      await fetch(`http://localhost:5000/tasks/${i}`, {method: 'DELETE'});
+      loadTasks();
+    }
+
+    loadTasks();
+  </script>
+</body>
+</html>
